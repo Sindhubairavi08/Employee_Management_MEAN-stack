@@ -16,8 +16,10 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v6
 
+      - name: Scan Angular Frontend APIs
+        run: node scripts/discover-angular-apis.js
+
       - name: Scan Express Backend APIs
-        id: noir
         uses: owasp-noir/noir@main
         with:
           base_path: 'Backend'
@@ -29,13 +31,16 @@ jobs:
 
       - name: Display API Inventory
         run: |
-          echo "Discovered API endpoints:"
-          cat backend-api-inventory.json
-          echo "Total endpoints:"
-          jq '.endpoints | length' backend-api-inventory.json
+          echo "ANGULAR FRONTEND API INVENTORY"
+          cat client-api-inventory.json
 
-      - name: Upload API Inventory
+          echo "EXPRESS BACKEND API INVENTORY"
+          cat backend-api-inventory.json
+
+      - name: Upload Complete API Inventory
         uses: actions/upload-artifact@v4
         with:
-          name: Backend-API-Inventory
-          path: backend-api-inventory.json
+          name: Complete-API-Inventory
+          path: |
+            client-api-inventory.json
+            backend-api-inventory.json
