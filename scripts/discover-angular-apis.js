@@ -56,6 +56,9 @@ function scanFile(filePath) {
         );
 
         url = url.replace(/`/g, '');
+        // Remove trailing JavaScript syntax characters
+        url = url.replace(/[);]+$/, '').trim();
+        
         url = url.replace(/\s*\+\s*/g, '');
         url = url.replace(/\/:id$/, '/:id');
 
