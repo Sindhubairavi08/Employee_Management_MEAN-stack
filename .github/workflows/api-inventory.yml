@@ -1,0 +1,41 @@
+
+name: Automated API Inventory
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  api-discovery:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+
+      - name: Scan Express Backend APIs
+        id: noir
+        uses: owasp-noir/noir@main
+        with:
+          base_path: 'Backend'
+          techs: 'express'
+          format: 'json'
+          output_file: 'backend-api-inventory.json'
+          verbose: 'true'
+          no_log: 'false'
+
+      - name: Display API Inventory
+        run: |
+          echo "Discovered API endpoints:"
+          cat backend-api-inventory.json
+          echo "Total endpoints:"
+          jq '.endpoints | length' backend-api-inventory.json
+
+      - name: Upload API Inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: Backend-API-Inventory
+          path: backend-api-inventory.json
